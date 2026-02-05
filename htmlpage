@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>General ERP Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { sans: ['Tajawal', 'system-ui', 'sans-serif'] } } }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .chart-card {
+            background: #f8f9fa;
+            border: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800 antialiased">
+
+    <!-- Header - fixed color rgba(17,81,132) -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-[#115184] text-white shadow-lg">
+        <div class="flex items-center justify-between px-4 sm:px-6 h-16">
+            <div class="flex items-center gap-4">
+                <button id="sidebarToggle" class="text-2xl focus:outline-none hover:text-blue-200 transition">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="text-xl font-semibold tracking-tight">General ERP</h1>
+            </div>
+            <div class="flex items-center gap-5 sm:gap-6">
+                <div class="relative cursor-pointer">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <img src="https://via.placeholder.com/40" class="w-9 h-9 rounded-full border-2 border-white/40 object-cover" alt="User">
+                    <span class="font-medium hidden sm:inline">اسم المستخدم</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Quick Actions Banner (mobile only) - white/95 glass, no color from header -->
+    <div class="fixed top-16 left-0 right-0 z-40 bg-white/95 glass shadow-md lg:hidden overflow-x-auto whitespace-nowrap py-3 px-4 flex gap-3">
+        <button class="flex flex-col items-center min-w-[80px] px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl transition">
+            <i class="fas fa-bolt text-xl mb-1"></i>
+            <span class="text-xs font-medium">بيع سريع</span>
+        </button>
+        <button class="flex flex-col items-center min-w-[80px] px-3 py-2 bg-green-50 hover:bg-green-100 text-green-700 rounded-xl transition">
+            <i class="fas fa-plus-circle text-xl mb-1"></i>
+            <span class="text-xs font-medium">إضافة صنف</span>
+        </button>
+        <button class="flex flex-col items-center min-w-[80px] px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-xl transition">
+            <i class="fas fa-file-invoice-dollar text-xl mb-1"></i>
+            <span class="text-xs font-medium">فاتورة مشتريات</span>
+        </button>
+        <button class="flex flex-col items-center min-w-[80px] px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl transition">
+            <i class="fas fa-user-check text-xl mb-1"></i>
+            <span class="text-xs font-medium">تسجيل حضور</span>
+        </button>
+    </div>
+
+    <!-- Left Quick Actions Sidebar (desktop only) -->
+    <aside class="fixed top-16 left-0 bottom-0 w-64 bg-white/90 glass shadow-2xl z-40 overflow-y-auto hidden lg:block">
+        <div class="p-5">
+            <h3 class="text-base font-semibold text-gray-800 mb-5 pb-2 border-b border-gray-200">وصول سريع</h3>
+            <div class="space-y-2.5">
+                <button class="w-full flex items-center gap-3 px-4 py-2.5 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 text-blue-700 font-medium rounded-xl shadow-sm transition hover:shadow-md">
+                    <i class="fas fa-bolt text-lg"></i> بيع سريع
+                </button>
+                <button class="w-full flex items-center gap-3 px-4 py-2.5 bg-gradient-to-r from-green-50 to-green-100 hover:from-green-100 hover:to-green-200 text-green-700 font-medium rounded-xl shadow-sm transition hover:shadow-md">
+                    <i class="fas fa-plus-circle text-lg"></i> إضافة صنف
+                </button>
+                <button class="w-full flex items-center gap-3 px-4 py-2.5 bg-gradient-to-r from-amber-50 to-amber-100 hover:from-amber-100 hover:to-amber-200 text-amber-700 font-medium rounded-xl shadow-sm transition hover:shadow-md">
+                    <i class="fas fa-file-invoice-dollar text-lg"></i> فاتورة مشتريات
+                </button>
+                <button class="w-full flex items-center gap-3 px-4 py-2.5 bg-gradient-to-r from-indigo-50 to-indigo-100 hover:from-indigo-100 hover:to-indigo-200 text-indigo-700 font-medium rounded-xl shadow-sm transition hover:shadow-md">
+                    <i class="fas fa-user-check text-lg"></i> تسجيل حضور
+                </button>
+            </div>
+
+            <div class="mt-7 glass rounded-xl p-4 shadow-md">
+                <h4 class="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-bell text-blue-600"></i> آخر الإشعارات
+                </h4>
+                <div class="space-y-3 text-xs">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-2 h-2 mt-1.5 rounded-full bg-green-500 flex-shrink-0"></div>
+                        <div>
+                            <p class="font-medium text-gray-800">تم إصدار فاتورة #4587</p>
+                            <p class="text-gray-500">منذ 12 د</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-2 h-2 mt-1.5 rounded-full bg-amber-500 flex-shrink-0"></div>
+                        <div>
+                            <p class="font-medium text-gray-800">رصيد منخفض: لاب توب i7</p>
+                            <p class="text-gray-500">منذ 45 د</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Right Main Sidebar with Submenus -->
+    <!-- Right Main Sidebar with Submenus (شكل بوكس للرئيسي + حاوية للفرعي) -->
+    <!-- Right Main Sidebar with Submenus + Active Page Highlight -->
+    <nav id="sidebar" class="fixed top-16 bottom-0 right-0 w-64 bg-white/95 glass border-l border-gray-200 shadow-xl z-40 overflow-y-auto transition-transform duration-300">
+        <div class="py-5 px-4">
+            <div class="space-y-2">
+
+                <!-- لوحة التحكم -->
+                <a href="/htmlpage.html" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg bg-gray-50/80 hover:bg-gray-100 text-gray-900 font-bold text-sm shadow-sm transition">
+                    <i class="fas fa-tachometer-alt w-6 text-center text-blue-600"></i>
+                    لوحة التحكم
+                </a>
+
+                <!-- المبيعات -->
+                <div class="relative">
+                    <button class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-gray-50/80 hover:bg-gray-100 text-gray-900 font-bold text-sm shadow-sm transition submenu-toggle">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-shopping-cart w-6 text-center text-blue-600"></i>
+                            <span>المبيعات</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-xs transition-transform submenu-icon"></i>
+                    </button>
+
+                    <div class="submenu hidden mt-1.5 bg-gray-50/60 rounded-lg border border-gray-200 shadow-inner overflow-hidden">
+                        <div class="pl-14 space-y-0.5 py-2">
+                            <a href="/sales/orders" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-cart-plus w-5"></i> أوامر البيع
+                            </a>
+                            <a href="/sales/invoices" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-file-invoice w-5"></i> الفواتير
+                            </a>
+                            <a href="/sales/offers" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-percentage w-5"></i> العروض والخصومات
+                            </a>
+                            <a href="/sales/reports" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-chart-line w-5"></i> تقارير المبيعات
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المخزون -->
+                <div class="relative">
+                    <button class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-gray-50/80 hover:bg-gray-100 text-gray-900 font-bold text-sm shadow-sm transition submenu-toggle">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-warehouse w-6 text-center text-blue-600"></i>
+                            <span>المخزون</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-xs transition-transform submenu-icon"></i>
+                    </button>
+
+                    <div class="submenu hidden mt-1.5 bg-gray-50/60 rounded-lg border border-gray-200 shadow-inner overflow-hidden">
+                        <div class="pl-14 space-y-0.5 py-2">
+                            <a href="/inventory/items" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-boxes w-5"></i> إدارة الأصناف
+                            </a>
+                            <a href="/inventory/warehouses" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-warehouse w-5"></i> المخازن
+                            </a>
+                            <a href="/inventory/transactions" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-truck-loading w-5"></i> الوارد والصادر
+                            </a>
+                            <a href="/inventory/inventory-check" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-box-open w-5"></i> الجرد والجرد الدوري
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الموارد البشرية -->
+                <div class="relative">
+                    <button class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-gray-50/80 hover:bg-gray-100 text-gray-900 font-bold text-sm shadow-sm transition submenu-toggle">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-users w-6 text-center text-blue-600"></i>
+                            <span>الموارد البشرية</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-xs transition-transform submenu-icon"></i>
+                    </button>
+
+                    <div class="submenu hidden mt-1.5 bg-gray-50/60 rounded-lg border border-gray-200 shadow-inner overflow-hidden">
+                        <div class="pl-14 space-y-0.5 py-2">
+                            <a href="/hr/employees/add" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-user-plus w-5"></i> إضافة موظف
+                            </a>
+                            <a href="/hr/attendance" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-user-clock w-5"></i> الحضور والانصراف
+                            </a>
+                            <a href="/hr/payroll" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-sack-dollar w-5"></i> الرواتب والمصروفات
+                            </a>
+                            <a href="/hr/reports" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-chart-bar w-5"></i> تقارير الموظفين
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- التقارير -->
+                <div class="relative">
+                    <button class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-gray-50/80 hover:bg-gray-100 text-gray-900 font-bold text-sm shadow-sm transition submenu-toggle">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-chart-pie w-6 text-center text-blue-600"></i>
+                            <span>التقارير</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-xs transition-transform submenu-icon"></i>
+                    </button>
+
+                    <div class="submenu hidden mt-1.5 bg-gray-50/60 rounded-lg border border-gray-200 shadow-inner overflow-hidden">
+                        <div class="pl-14 space-y-0.5 py-2">
+                            <a href="/reports/sales" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-chart-line w-5"></i> تقرير المبيعات
+                            </a>
+                            <a href="/reports/inventory" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-boxes w-5"></i> تقرير المخزون
+                            </a>
+                            <a href="/reports/hr" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-users-cog w-5"></i> تقرير الموارد البشرية
+                            </a>
+                            <a href="/reports/financial" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-gray-800 hover:bg-blue-50/70 hover:text-blue-700 text-xs font-semibold transition">
+                                <i class="fas fa-file-alt w-5"></i> تقارير مالية
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الإعدادات -->
+                <a href="/settings" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg bg-gray-50/80 hover:bg-gray-100 text-gray-900 font-bold text-sm shadow-sm transition">
+                    <i class="fas fa-cog w-6 text-center text-blue-600"></i>
+                    الإعدادات
+                </a>
+
+            </div>
+        </div>
+    </nav>    <!-- Main Content -->
+    <main id="mainContent" class="pt-32 lg:pt-20 lg:pl-64 lg:pr-64 transition-all duration-300">
+
+        <!-- KPI Cards - softer blue-ish tones -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 px-5 sm:px-6 lg:px-8 pt-6 pb-8">
+            <div class="glass rounded-2xl p-5 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1 bg-gradient-to-br from-blue-700 to-indigo-800 text-white">
+                <p class="text-sm font-medium opacity-90 mb-1">إجمالي الإيرادات</p>
+                <h3 class="text-2xl font-bold">$1,245,678</h3>
+            </div>
+            <div class="glass rounded-2xl p-5 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1 bg-gradient-to-br from-cyan-700 to-teal-800 text-white">
+                <p class="text-sm font-medium opacity-90 mb-1">المستخدمين النشطين</p>
+                <h3 class="text-2xl font-bold">1,234</h3>
+            </div>
+            <div class="glass rounded-2xl p-5 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1 bg-gradient-to-br from-emerald-700 to-cyan-800 text-white">
+                <p class="text-sm font-medium opacity-90 mb-1">الطلبات المعلقة</p>
+                <h3 class="text-2xl font-bold">567</h3>
+            </div>
+            <div class="glass rounded-2xl p-5 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1 bg-gradient-to-br from-indigo-700 to-blue-800 text-white">
+                <p class="text-sm font-medium opacity-90 mb-1">نمو المبيعات</p>
+                <h3 class="text-2xl font-bold">+12%</h3>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 px-5 sm:px-6 lg:px-8 mb-8">
+            <div class="chart-card rounded-2xl p-5 shadow-lg border border-gray-200">
+                <h4 class="text-base font-semibold mb-4 text-gray-800">المبيعات الشهرية</h4>
+                <canvas id="lineChart" height="140"></canvas>
+            </div>
+            <div class="chart-card rounded-2xl p-5 shadow-lg border border-gray-200">
+                <h4 class="text-base font-semibold mb-4 text-gray-800">العملاء الأكثر مبيعًا</h4>
+                <canvas id="barChart" height="140"></canvas>
+            </div>
+        </div>
+
+        <!-- Bottom section -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 px-5 sm:px-6 lg:px-8 pb-12">
+            <div class="lg:col-span-2 glass rounded-2xl p-5 shadow-lg border border-gray-100/60 text-center">
+                <h4 class="text-base font-semibold mb-5 text-gray-800">توزيع المستخدمين</h4>
+                <canvas id="doughnutChart" height="180"></canvas>
+                <p class="mt-4 text-blue-600 font-medium">نمو 10%</p>
+            </div>
+
+            <div class="lg:col-span-3 glass rounded-2xl p-5 shadow-lg border border-gray-100/60">
+                <div class="flex justify-between items-center mb-5">
+                    <h4 class="text-base font-semibold text-gray-800">آخر العمليات - SushCoam</h4>
+                    <div class="flex gap-2">
+                        <button class="p-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition"><i class="fas fa-sync"></i></button>
+                        <button class="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition"><i class="fas fa-file-export"></i></button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-gray-700">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="py-3 px-4 text-right font-medium">الاسم</th>
+                                <th class="py-3 px-4 text-right font-medium">القيمة 1</th>
+                                <th class="py-3 px-4 text-right font-medium">القيمة 2</th>
+                                <th class="py-3 px-4 text-right font-medium">القيمة 3</th>
+                                <th class="py-3 px-4 text-right font-medium">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-t hover:bg-gray-50/60 transition">
+                                <td class="py-3 px-4">Sales 1</td>
+                                <td class="py-3 px-4">26,267</td>
+                                <td class="py-3 px-4">2,809.00</td>
+                                <td class="py-3 px-4">2,000.90</td>
+                                <td><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">مكتمل</span></td>
+                            </tr>
+                            <tr class="border-t hover:bg-gray-50/60 transition">
+                                <td class="py-3 px-4">Sales 2</td>
+                                <td class="py-3 px-4">45,750</td>
+                                <td class="py-3 px-4">1,104.60</td>
+                                <td class="py-3 px-4">49,660</td>
+                                <td><span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-medium">معلق</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        // Right Sidebar Logic
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const toggleBtn = document.getElementById('sidebarToggle');
+
+        function updateSidebarState() {
+            const isMobile = window.innerWidth < 1024;
+            if (isMobile) {
+                sidebar.classList.add('translate-x-full');
+                mainContent.classList.remove('lg:pr-64');
+            } else {
+                sidebar.classList.remove('translate-x-full');
+                mainContent.classList.add('lg:pr-64');
+            }
+        }
+
+        window.addEventListener('load', updateSidebarState);
+        window.addEventListener('resize', updateSidebarState);
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('translate-x-full');
+            if (window.innerWidth >= 1024) {
+                mainContent.classList.toggle('lg:pr-64');
+            }
+        });
+
+        // Submenu Toggle
+        document.querySelectorAll('.submenu-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const submenu = btn.nextElementSibling;
+                const icon = btn.querySelector('.submenu-icon');
+
+                document.querySelectorAll('.submenu').forEach(sm => {
+                    if (sm !== submenu) {
+                        sm.classList.add('hidden');
+                        sm.previousElementSibling.querySelector('.submenu-icon').classList.remove('rotate-180');
+                    }
+                });
+
+                submenu.classList.toggle('hidden');
+                icon.classList.toggle('rotate-180');
+            });
+        });
+
+        // Charts
+        const barCtx = document.getElementById('barChart')?.getContext('2d');
+        if (barCtx) {
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['أحمد', 'محمد', 'علي', 'خالد', 'سعيد'],
+                    datasets: [{
+                        label: 'إجمالي المبيعات',
+                        data: [120000, 98000, 85000, 72000, 65000],
+                        backgroundColor: 'rgb(37, 150, 190)',  // لون واحد ثابت لكل الأعمدة
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    // تقليل عرض الأعمدة
+                    barPercentage: 0.5,         // عرض كل عمود نسبة للمساحة المتاحة (قللته من الافتراضي 0.9)
+                    categoryPercentage: 0.7     // المسافة بين المجموعات (قللته شوية عشان يبان أنيق)
+                }
+            });
+        }
+
+        const lineCtx = document.getElementById('lineChart')?.getContext('2d');
+        if (lineCtx) {
+            new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    datasets: [{
+                        label: 'المبيعات',
+                        data: [20, 45, 28, 60, 45, 80, 55, 90],
+                        borderColor: '#1d4ed8',
+                        backgroundColor: 'rgba(29, 78, 216, 0.15)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        const doughnutCtx = document.getElementById('doughnutChart')?.getContext('2d');
+        if (doughnutCtx) {
+            new Chart(doughnutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['قسم 1', 'قسم 2', 'قسم 3', 'قسم 4'],
+                    datasets: [{ data: [30, 25, 20, 25], backgroundColor: ['#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd'], borderWidth: 0 }]
+                },
+                options: { responsive: true, cutout: '68%', plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentPath = window.location.pathname.toLowerCase();
+
+            // نظف المسار: شيل / في البداية والنهاية، وشيل .html لو موجود
+            currentPath = currentPath.replace(/^\/+/, '').replace(/\/+$/, '').replace(/\.html$/, '');
+
+            // لو المسار فاضي (الصفحة الرئيسية) خليه index أو root
+            if (!currentPath) currentPath = 'index';
+
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                let linkPath = link.getAttribute('href');
+
+                if (!linkPath) return;
+
+                // نظف الرابط بنفس الطريقة
+                linkPath = linkPath.toLowerCase().replace(/^\/+/, '').replace(/\/+$/, '').replace(/\.html$/, '');
+
+                // لو المسار الحالي يطابق الرابط أو يبدأ بيه
+                if (currentPath === linkPath || currentPath.startsWith(linkPath + '/')) {
+                    link.classList.add('bg-blue-100', 'text-blue-900', 'border-r-4', 'border-blue-700', 'font-semibold');
+                    link.classList.remove('bg-gray-50/80', 'hover:bg-gray-100', 'text-gray-900');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
